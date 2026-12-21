@@ -32,10 +32,11 @@ export async function proxy(request: NextRequest) {
     },
   );
 
-  // getUser() verifies the token with Supabase; getSession() would trust the cookie.
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  // getClaims() checks the token signature locally against the project's public
+  // keys (no network call) and refreshes the session when it has expired.
+  // getSession() would trust the cookie without verifying it.
+  const { data } = await supabase.auth.getClaims();
+  const user = data?.claims ?? null;
 
   const { pathname } = request.nextUrl;
   const isAuthPage = AUTH_PATHS.includes(pathname);
