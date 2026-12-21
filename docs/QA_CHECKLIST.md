@@ -46,7 +46,7 @@ Status: `—` not run, `PASS`, `FAIL` (open a bug issue), `BLOCKED` (feature not
 | L9 | Empty state | Log in with a user who has no lists | Friendly "no lists yet" message, no broken layout | — |
 | L10 | Own lists only | As User B, open `/` | Only B's lists, never A's | — |
 
-## 3. Items (Role 4 — partly BLOCKED while the item screens finish rolling out)
+## 3. Items (Role 4)
 
 | # | Test | Steps | Expected | Status |
 |---|---|---|---|---|
@@ -94,13 +94,18 @@ Status: `—` not run, `PASS`, `FAIL` (open a bug issue), `BLOCKED` (feature not
 
 ### How to run S3, S4 and S11
 
-1. Sign in as **User B** in the app (or with `signInWithPassword` in a throwaway script).
-2. Get B's access token: DevTools → **Application → Local Storage** → `sb-<project-ref>-auth-token` → copy the `access_token` value. The `Authorization` header on an authenticated request in the **Network** tab contains the same token.
-3. In a throwaway PowerShell session, set:
+1. The app keeps the session in cookies and calls Supabase from the server, so the browser's Local Storage and Network tab do not show a Supabase token. Get one by signing in against the Supabase API directly.
+2. In a throwaway PowerShell session, set the project values from `.env.local` and log in as **User B**:
    ```powershell
    $url = "<NEXT_PUBLIC_SUPABASE_URL from .env.local>"
    $anon = "<NEXT_PUBLIC_SUPABASE_ANON_KEY from .env.local>"
-   $token = "<User B access_token>"
+   $login = Invoke-RestMethod -Method Post -Uri "$url/auth/v1/token?grant_type=password" `
+     -Headers @{ apikey = $anon } -ContentType "application/json" `
+     -Body '{"email":"<User B email>","password":"<User B password>"}'
+   $token = $login.access_token
+   ```
+3. Build the request headers:
+   ```powershell
    $headers = @{ apikey = $anon; Authorization = "Bearer $token" }
    ```
 4. **S3:** `Invoke-RestMethod -Uri "$url/rest/v1/lists" -Headers $headers`, then the same for `/rest/v1/items`. Expect empty results.
