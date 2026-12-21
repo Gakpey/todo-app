@@ -80,7 +80,14 @@ The RLS tests skip themselves unless `SUPABASE_SERVICE_ROLE_KEY` is set locally,
 
 ## Demo / judge account
 
-> **To be filled in by the team lead before final submission.** Create a throwaway account on the live site with one list containing a mix of done and open items, then add its email and password here. Do not reuse a personal password.
+Log in on the live app at https://todo-app-chi-lilac.vercel.app/login with this test account. It already has a "Groceries" list with a mix of done and open items.
+
+| | |
+|---|---|
+| Email | `dev@test.com` |
+| Password | `devistesting` |
+
+This is a throwaway account made for judging; it holds no real data and its password is not used anywhere else.
 
 ## Known issues / still in progress
 
