@@ -4,6 +4,7 @@ import Header from "@/components/Header";
 import ListCard from "@/components/ListCard";
 import type { ListSummary } from "@/lib/lists";
 import { createClient } from "@/lib/supabase/server";
+import { getUser } from "@/lib/supabase/user";
 
 type ListRow = {
   id: string;
@@ -13,11 +14,10 @@ type ListRow = {
 };
 
 export default async function Home() {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const user = await getUser();
   if (!user) redirect("/login");
+
+  const supabase = await createClient();
 
   // RLS already limits both tables to the caller. Filtering by user id as well
   // keeps the dashboard explicit: never show someone else's lists or counts.
@@ -41,7 +41,7 @@ export default async function Home() {
     <>
       <Header />
       <main className="mx-auto w-full max-w-2xl p-4">
-        <h1 className="text-2xl font-semibold">Your lists</h1>
+        <h1 className="text-2xl font-semibold">Your Lists</h1>
         <CreateListForm />
 
         {error ? (

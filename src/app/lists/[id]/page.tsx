@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { cache } from "react";
 import Header from "@/components/Header";
+import { ArrowLeftIcon } from "@/components/icons";
 import ItemList from "@/components/ItemList";
 import { isUuid, type Item } from "@/lib/items";
 import { createClient } from "@/lib/supabase/server";
@@ -48,9 +49,11 @@ export default async function ListPage({ params }: PageProps<"/lists/[id]">) {
       <main className="mx-auto w-full max-w-2xl p-4">
         <Link
           href="/"
-          className="-ml-2 inline-flex min-h-10 items-center rounded px-2 text-sm opacity-70 hover:opacity-100"
+          aria-label="All lists"
+          title="All lists"
+          className="-ml-2 inline-flex size-11 items-center justify-center rounded opacity-70 transition active:scale-90 hover:bg-black/5 hover:opacity-100 dark:hover:bg-white/10"
         >
-          ← All lists
+          <ArrowLeftIcon />
         </Link>
         <h1 className="mt-1 text-2xl font-semibold break-words">{list.name}</h1>
         <ItemList listId={list.id} items={(data ?? []) as Item[]} />

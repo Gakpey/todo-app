@@ -13,7 +13,7 @@ type Props = {
 };
 
 const iconButton =
-  "inline-flex size-10 shrink-0 items-center justify-center rounded opacity-60 hover:bg-black/5 hover:opacity-100 focus-visible:opacity-100 disabled:pointer-events-none dark:hover:bg-white/10";
+  "inline-flex size-10 shrink-0 items-center justify-center rounded opacity-60 transition active:scale-90 hover:bg-black/5 hover:opacity-100 focus-visible:opacity-100 disabled:pointer-events-none dark:hover:bg-white/10";
 
 export default function ItemRow({ item, pending, onToggle, onSave, onDelete }: Props) {
   const [editing, setEditing] = useState(false);

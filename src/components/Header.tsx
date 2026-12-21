@@ -1,12 +1,10 @@
 import { signOut } from "@/app/auth/actions";
-import { createClient } from "@/lib/supabase/server";
+import { LogOutIcon } from "@/components/icons";
+import { getUser } from "@/lib/supabase/user";
 
 /** Signed-in identity and a way out. The proxy handles route protection. */
 export default async function Header() {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const user = await getUser();
 
   return (
     <header className="border-b border-black/10 dark:border-white/10">
@@ -20,9 +18,11 @@ export default async function Header() {
         <form action={signOut} className="ml-auto">
           <button
             type="submit"
-            className="min-h-11 rounded px-3 text-sm underline"
+            aria-label="Log out"
+            title="Log out"
+            className="inline-flex size-11 items-center justify-center rounded opacity-70 transition active:scale-90 hover:bg-black/5 hover:opacity-100 dark:hover:bg-white/10"
           >
-            Log out
+            <LogOutIcon />
           </button>
         </form>
       </div>

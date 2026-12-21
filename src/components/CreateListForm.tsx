@@ -2,6 +2,7 @@
 
 import { useRef, useState, useTransition } from "react";
 import { createList } from "@/app/lists/actions";
+import { PlusIcon } from "@/components/icons";
 
 export default function CreateListForm() {
   const [error, setError] = useState<string | null>(null);
@@ -36,9 +37,11 @@ export default function CreateListForm() {
         <button
           type="submit"
           disabled={pending}
-          className="min-h-11 shrink-0 rounded bg-foreground px-4 font-medium text-background disabled:opacity-60"
+          aria-label={pending ? "Adding list" : "Add list"}
+          title="Add list"
+          className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded bg-foreground px-3 text-background transition active:scale-95 disabled:opacity-60"
         >
-          {pending ? "Adding…" : "Add list"}
+          <PlusIcon />
         </button>
       </div>
       {error && (

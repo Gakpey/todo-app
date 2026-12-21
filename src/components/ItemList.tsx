@@ -9,6 +9,7 @@ import {
 } from "@/app/lists/[id]/actions";
 import { MAX_ITEM_LENGTH, sortItems, validateItemText, type Item } from "@/lib/items";
 import type { FormState } from "@/lib/types";
+import { PlusIcon } from "./icons";
 import ItemRow from "./ItemRow";
 
 type Change =
@@ -146,9 +147,11 @@ export default function ItemList({ listId, items }: { listId: string; items: Ite
         />
         <button
           type="submit"
-          className="min-h-11 shrink-0 rounded bg-foreground px-4 font-medium text-background"
+          className="min-h-11 shrink-0 rounded bg-foreground px-4 font-medium text-background transition active:scale-95"
+          aria-label="Add item"
+          title="Add item"
         >
-          Add
+          <PlusIcon />
         </button>
       </form>
       {draft.length >= COUNTER_FROM && (
