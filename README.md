@@ -37,25 +37,27 @@ You need **Node.js 20.9 or newer** and npm.
    ```bash
    npm install
    ```
-3. Create your local environment file:
+3. Create a free [Supabase](https://supabase.com) project for yourself.
+4. In the Supabase dashboard, open **SQL Editor**, paste the contents of `supabase/migrations/0001_init.sql` and run it. This creates the `lists` and `items` tables with Row Level Security.
+5. Go to **Authentication → Sign In / Providers → Email** and turn **off** "Confirm email". Otherwise sign-up waits for an email confirmation and you cannot log in straight away.
+6. Create your local environment file:
    ```bash
    cp .env.example .env.local
    ```
-   Ask the team lead privately for the **development** Supabase URL and anon key. Do not use the production project, and never commit `.env.local`.
-4. Apply `supabase/migrations/0001_init.sql` in the Supabase SQL editor for the dev project (the lead normally does this).
-5. Start the app:
+   Open `.env.local` and fill in the **Project URL** and the **publishable key** (formerly called the anon key) from **Project Settings → API Keys**. Never commit `.env.local`.
+7. Start the app:
    ```bash
    npm run dev
    ```
-6. Open http://localhost:3000.
+8. Open http://localhost:3000, sign up, and create a list.
 
 ### Environment variables
 
 | Variable | Where it goes | Notes |
 |---|---|---|
-| `NEXT_PUBLIC_SUPABASE_URL` | `.env.local` and Vercel | Dev project URL for local work |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | `.env.local` and Vercel | Public by design; RLS protects the data |
-| `SUPABASE_SERVICE_ROLE_KEY` | Local only, team lead only | Bypasses RLS; used by `tests/rls.test.ts`. **Never** add it to Vercel, a PR or a screenshot |
+| `NEXT_PUBLIC_SUPABASE_URL` | `.env.local` and Vercel | Your Supabase project URL |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | `.env.local` and Vercel | The publishable key (formerly anon key). Public by design; RLS protects the data |
+| `SUPABASE_SERVICE_ROLE_KEY` | Local only, optional | The secret key. Bypasses RLS; only needed for `tests/rls.test.ts`. **Never** add it to Vercel, a PR or a screenshot |
 
 ## Scripts
 
@@ -82,9 +84,9 @@ The RLS tests skip themselves unless `SUPABASE_SERVICE_ROLE_KEY` is set locally,
 
 ## Known issues / still in progress
 
-- The browser tab title is still the Next.js starter default; updating it touches a shared file and needs team agreement.
-- Responsive pass, full theme tokens and the two-account security run are still to do (see the QA checklist).
-- Stretch goals not implemented: All/Open/Done filter, clear completed, due dates, password reset or GitHub sign-in.
+- The app runs on free tiers. If the live site shows errors, the Supabase project may have been paused after a period of inactivity and needs to be restored from the Supabase dashboard.
+- Email confirmation is turned off, so sign-up accepts any email address and there is no password reset by email.
+- Stretch goals not implemented: All/Open/Done filter, clear completed, due dates, drag-and-drop reordering, list sharing, password reset or GitHub sign-in.
 
 ## Contributing
 
