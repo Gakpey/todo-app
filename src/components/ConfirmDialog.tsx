@@ -26,17 +26,9 @@ export default function ConfirmDialog({ open, title, onClose, children }: Props)
       ref={ref}
       onClose={onClose}
       onClick={(event) => {
-        const dialog = ref.current;
-        if (!dialog) return;
-        const rect = dialog.getBoundingClientRect();
-        if (
-          event.clientX < rect.left ||
-          event.clientX > rect.right ||
-          event.clientY < rect.top ||
-          event.clientY > rect.bottom
-        ) {
-          onClose();
-        }
+        // Only close on a true backdrop click. Keyboard "clicks" on buttons
+        // bubble here too, but their target is the button, not the dialog.
+        if (event.target === event.currentTarget) onClose();
       }}
       aria-labelledby={titleId}
       className="w-full max-w-sm rounded-lg border border-black/20 bg-background p-0 text-foreground shadow-xl backdrop:bg-black/50 dark:border-white/20"
