@@ -85,3 +85,36 @@ a {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Small entrance animations. The reduced-motion rule above switches them off. */
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.animate-enter {
+  animation: enter 220ms ease-out both;
+}
+
+dialog[open] {
+  animation: enter 160ms ease-out both;
+}
+
+dialog[open]::backdrop {
+  animation: fade 160ms ease-out both;
+}

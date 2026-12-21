@@ -4,11 +4,14 @@ import Link from "next/link";
 import { useId, useState, useTransition } from "react";
 import { deleteList, renameList } from "@/app/lists/actions";
 import ConfirmDialog from "@/components/ConfirmDialog";
+import { PencilIcon, TrashIcon } from "@/components/icons";
 import type { ListSummary } from "@/lib/lists";
 
 const inputClass =
   "min-h-11 w-full rounded border border-black/30 bg-transparent px-3 text-base dark:border-white/30";
 const buttonClass = "min-h-11 rounded px-3 text-sm underline";
+const iconButtonClass =
+  "inline-flex size-11 items-center justify-center rounded opacity-70 transition active:scale-90 hover:bg-black/5 hover:opacity-100 dark:hover:bg-white/10";
 
 export default function ListCard({ list }: { list: ListSummary }) {
   const [renaming, setRenaming] = useState(false);
@@ -46,7 +49,7 @@ export default function ListCard({ list }: { list: ListSummary }) {
   }
 
   return (
-    <li className="rounded-lg border border-black/10 p-4 dark:border-white/10">
+    <li className="animate-enter rounded-lg border border-black/10 p-4 dark:border-white/10">
       {renaming ? (
         <form action={submitRename} noValidate className="flex flex-col gap-2">
           <input type="hidden" name="id" value={list.id} />
@@ -90,7 +93,7 @@ export default function ListCard({ list }: { list: ListSummary }) {
           <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
             <Link
               href={`/lists/${list.id}`}
-              className="inline-block min-h-11 text-lg font-medium underline"
+              className="inline-block min-h-11 text-xl font-bold no-underline hover:opacity-70"
             >
               {list.name}
             </Link>
@@ -101,9 +104,11 @@ export default function ListCard({ list }: { list: ListSummary }) {
                   setRenameError(null);
                   setRenaming(true);
                 }}
-                className={buttonClass}
+                aria-label={`Rename “${list.name}”`}
+                title="Rename"
+                className={iconButtonClass}
               >
-                Rename
+                <PencilIcon />
               </button>
               <button
                 type="button"
@@ -111,9 +116,11 @@ export default function ListCard({ list }: { list: ListSummary }) {
                   setDeleteError(null);
                   setConfirming(true);
                 }}
-                className={`${buttonClass} text-red-700 dark:text-red-400`}
+                aria-label={`Delete “${list.name}”`}
+                title="Delete"
+                className={`${iconButtonClass} text-red-700 dark:text-red-400`}
               >
-                Delete
+                <TrashIcon />
               </button>
             </div>
           </div>
