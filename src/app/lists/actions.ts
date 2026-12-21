@@ -3,14 +3,15 @@
 import type { PostgrestError } from "@supabase/supabase-js";
 import { revalidatePath } from "next/cache";
 import { isUuid } from "@/lib/items";
-import { validateListName, type ListFormState } from "@/lib/lists";
+import { validateListName } from "@/lib/lists";
 import { createClient } from "@/lib/supabase/server";
+import type { FormState } from "@/lib/types";
 
 // Server Actions are public endpoints: every argument is untrusted. Names are
 // validated here, ids must be UUIDs, and ownership is enforced by RLS. A row
 // that is missing or belongs to someone else therefore looks like zero rows.
 
-const OK: ListFormState = { error: null, ok: true };
+const OK: FormState = { error: null };
 const LIST_GONE = "This list no longer exists.";
 const FAILED = "Something went wrong. Please try again.";
 
@@ -19,7 +20,7 @@ function field(formData: FormData, name: string): string {
   return typeof value === "string" ? value : "";
 }
 
-function fail(error: PostgrestError, fallback = FAILED): ListFormState {
+function fail(error: PostgrestError, fallback = FAILED): FormState {
   // 42501: RLS refused the row. 23503: the parent row was deleted.
   if (error.code === "42501" || error.code === "23503") {
     return { error: fallback };
@@ -28,10 +29,7 @@ function fail(error: PostgrestError, fallback = FAILED): ListFormState {
   return { error: FAILED };
 }
 
-export async function createList(
-  _prev: ListFormState,
-  formData: FormData,
-): Promise<ListFormState> {
+export async function createList(formData: FormData): Promise<FormState> {
   const name = field(formData, "name").trim();
   const invalid = validateListName(name);
   if (invalid) return { error: invalid };
@@ -45,10 +43,7 @@ export async function createList(
   return OK;
 }
 
-export async function renameList(
-  _prev: ListFormState,
-  formData: FormData,
-): Promise<ListFormState> {
+export async function renameList(formData: FormData): Promise<FormState> {
   const id = field(formData, "id");
   const name = field(formData, "name").trim();
   const invalid = validateListName(name);
@@ -69,10 +64,7 @@ export async function renameList(
 }
 
 /** The confirmation states that deleting a list also deletes its items. */
-export async function deleteList(
-  _prev: ListFormState,
-  formData: FormData,
-): Promise<ListFormState> {
+export async function deleteList(formData: FormData): Promise<FormState> {
   const id = field(formData, "id");
   if (!isUuid(id)) return { error: LIST_GONE };
 

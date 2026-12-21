@@ -1,26 +1,27 @@
 "use client";
 
-import { useActionState, useEffect, useRef } from "react";
+import { useRef, useState, useTransition } from "react";
 import { createList } from "@/app/lists/actions";
-import type { ListFormState } from "@/lib/lists";
-
-const initial: ListFormState = { error: null };
 
 export default function CreateListForm() {
-  const [state, action, pending] = useActionState<ListFormState, FormData>(
-    createList,
-    initial,
-  );
+  const [error, setError] = useState<string | null>(null);
+  const [pending, startTransition] = useTransition();
   const formRef = useRef<HTMLFormElement>(null);
 
-  useEffect(() => {
-    if (state.ok) formRef.current?.reset();
-  }, [state]);
-
-  const errorId = "create-list-error";
+  function submit(formData: FormData) {
+    startTransition(async () => {
+      const result = await createList(formData);
+      if (result.error) {
+        setError(result.error);
+        return;
+      }
+      setError(null);
+      formRef.current?.reset();
+    });
+  }
 
   return (
-    <form ref={formRef} action={action} noValidate className="mt-6">
+    <form ref={formRef} action={submit} noValidate className="mt-6">
       <div className="flex flex-col gap-2 sm:flex-row">
         <label className="sr-only" htmlFor="new-list-name">
           New list name
@@ -29,7 +30,7 @@ export default function CreateListForm() {
           id="new-list-name"
           name="name"
           placeholder="New list name"
-          aria-describedby={state.error ? errorId : undefined}
+          aria-describedby={error ? "create-list-error" : undefined}
           className="min-h-11 w-full rounded border border-black/30 bg-transparent px-3 text-base dark:border-white/30"
         />
         <button
@@ -40,9 +41,13 @@ export default function CreateListForm() {
           {pending ? "Adding…" : "Add list"}
         </button>
       </div>
-      {state.error && (
-        <p id={errorId} role="alert" className="mt-2 text-sm text-red-700 dark:text-red-400">
-          {state.error}
+      {error && (
+        <p
+          id="create-list-error"
+          role="alert"
+          className="mt-2 text-sm text-red-700 dark:text-red-400"
+        >
+          {error}
         </p>
       )}
     </form>
