@@ -15,6 +15,11 @@ const ITEM_GONE = "That item no longer exists. Refresh the page.";
 const LIST_GONE = "This list no longer exists.";
 const FAILED = "Something went wrong. Please try again.";
 
+/** Trimmed text, or "" for anything that is not a string (e.g. null from a direct call). */
+function cleanText(text: unknown): string {
+  return typeof text === "string" ? text.trim() : "";
+}
+
 function refresh(listId: string) {
   revalidatePath(`/lists/${listId}`);
   revalidatePath("/"); // open-item counts on the lists dashboard
@@ -29,7 +34,7 @@ function fail(error: PostgrestError, fallback = FAILED): FormState {
 
 export async function addItem(listId: string, text: string): Promise<FormState> {
   if (!isUuid(listId)) return { error: LIST_GONE };
-  const trimmed = String(text).trim();
+  const trimmed = cleanText(text);
   const invalid = validateItemText(trimmed);
   if (invalid) return { error: invalid };
 
@@ -71,7 +76,7 @@ export async function updateItemText(
   itemId: string,
   text: string,
 ): Promise<FormState> {
-  const trimmed = String(text).trim();
+  const trimmed = cleanText(text);
   const invalid = validateItemText(trimmed);
   if (invalid) return { error: invalid };
   return updateItem(listId, itemId, { text: trimmed });
