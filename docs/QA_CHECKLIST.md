@@ -16,7 +16,7 @@ Status: `—` not run, `PASS`, `FAIL` (open a bug issue), `BLOCKED` (feature not
    The RLS suite skips on its own without the service-role key; only Role 1 runs it.
 5. Use the dev environment for all destructive tests. Never test against production.
 
-## 1. Auth (Role 2 — BLOCKED until the auth PR merges)
+## 1. Auth (Role 2)
 
 | # | Test | Steps | Expected | Status |
 |---|---|---|---|---|
@@ -31,7 +31,7 @@ Status: `—` not run, `PASS`, `FAIL` (open a bug issue), `BLOCKED` (feature not
 | A9 | Signed-in on `/login` | Visit `/login` and `/signup` while logged in | Redirected to `/` | — |
 | A10 | Protected route while signed out | Open `/` and `/lists/<id>` logged out | Redirected to `/login` | — |
 
-## 2. Lists (Role 3 — BLOCKED until the lists PR merges)
+## 2. Lists (Role 3)
 
 | # | Test | Steps | Expected | Status |
 |---|---|---|---|---|
@@ -46,7 +46,7 @@ Status: `—` not run, `PASS`, `FAIL` (open a bug issue), `BLOCKED` (feature not
 | L9 | Empty state | Log in with a user who has no lists | Friendly "no lists yet" message, no broken layout | — |
 | L10 | Own lists only | As User B, open `/` | Only B's lists, never A's | — |
 
-## 3. Items (Role 4 — partially available on PR #2/#3)
+## 3. Items (Role 4 — partly BLOCKED while the item screens finish rolling out)
 
 | # | Test | Steps | Expected | Status |
 |---|---|---|---|---|
@@ -82,18 +82,33 @@ Status: `—` not run, `PASS`, `FAIL` (open a bug issue), `BLOCKED` (feature not
 | # | Test | Steps | Expected | Status |
 |---|---|---|---|---|
 | S1 | Cross-user URL | As User B, open `/lists/<A's list id>` | 404 / notFound, no A data | — |
-| S2 | Cross-user item by URL | Try `/lists/<A's list>/...` with A's item id | No read, edit or delete of A's item | — |
 | S3 | Cross-user REST read | With B's session token, `GET /rest/v1/lists` and `/items` | Empty result, never A's rows | — |
 | S4 | Cross-user REST write | With B's token, PATCH/DELETE A's row id by UUID | Rejected (0 rows / error); A's data unchanged | — |
 | S5 | Spoofed ownership | Insert a list/item with `user_id` = A's id | Rejected by RLS | — |
 | S6 | Item into foreign list | With B's token, insert an item into A's list | Rejected by insert policy | — |
-| S7 | Server Action arguments | Call `addItem`/`toggleItem`/`deleteItem` directly with `null`, garbage ids, other users' ids | Rejected or treated as missing; no data leak in errors | — |
+| S7 | Server Action arguments | Call `addItem`/`toggleItem`/`deleteItem` directly with `null`, garbage ids, other users' ids; also call `renameList` and `deleteList` on another user's list id | Rejected or treated as missing; no data leak in errors; the other user's list is unchanged | — |
 | S8 | XSS string | Type `<script>alert(1)</script>` as a list name and item text | Shown as literal text, never executed | — |
-| S9 | Secrets scan | `git grep -n "supabase.co\|service_role\|anon"` and check PRs/screenshots | No service-role key or `.env.local` value committed | — |
+| S9 | Secrets scan | `git grep -nE "service_role\|sb_secret_\|eyJ"` and check PRs/screenshots | No service-role key, secret key or JWT committed | — |
 | S10 | Dependency audit | `npm audit` | No critical/high findings, or reported to Role 1 | — |
 | S11 | Anonymous access | Sign out and call Supabase REST with the anon key only | No rows returned | — |
 
-**If any of S1–S7 works:** stop, do **not** post the working exploit in a public issue. Message Role 1 privately with the steps, affected IDs and impact.
+### How to run S3, S4 and S11
+
+1. Sign in as **User B** in the app (or with `signInWithPassword` in a throwaway script).
+2. Get B's access token: DevTools → **Application → Local Storage** → `sb-<project-ref>-auth-token` → copy the `access_token` value. The `Authorization` header on an authenticated request in the **Network** tab contains the same token.
+3. In a throwaway PowerShell session, set:
+   ```powershell
+   $url = "<NEXT_PUBLIC_SUPABASE_URL from .env.local>"
+   $anon = "<NEXT_PUBLIC_SUPABASE_ANON_KEY from .env.local>"
+   $token = "<User B access_token>"
+   $headers = @{ apikey = $anon; Authorization = "Bearer $token" }
+   ```
+4. **S3:** `Invoke-RestMethod -Uri "$url/rest/v1/lists" -Headers $headers`, then the same for `/rest/v1/items`. Expect empty results.
+5. **S4:** using A's list UUID, call `Invoke-RestMethod -Method Patch -Uri "$url/rest/v1/lists?id=eq.<A list UUID>" -Headers $headers -Body '{"name":"hacked"}' -ContentType "application/json"`, then repeat with `-Method Delete`. Expect zero rows changed and A's list intact. Repeat for an item UUID on `/rest/v1/items`.
+6. **S11:** repeat step 4 with a headers object containing **only** `apikey` (no `Authorization`). Expect no rows.
+7. Never paste a real token into a PR, issue or screenshot — tokens expire. Use throwaway accounts only.
+
+**If any of S1, S3–S7 works:** stop, do **not** post the working exploit in a public issue. Message Role 1 privately with the steps, affected IDs and impact.
 
 ## Bug report template
 
@@ -111,7 +126,7 @@ Status: `—` not run, `PASS`, `FAIL` (open a bug issue), `BLOCKED` (feature not
 
 ## Definition of done for a release
 
-- All P0/P1 tests above are `PASS`; anything `BLOCKED` is called out in the PR
+- All tests above are `PASS`, or explicitly marked `BLOCKED` and called out in the PR
 - `npm run lint && npm run typecheck && npm test && npm run build` pass
 - Two-account security tests pass with no leaks
 - README live URL and judge account are accurate
